@@ -17,6 +17,7 @@ export default defineConfig({
 			}),
 		],
 		env: {
+			AI: bindings.ai({ dev: { remote: true } }),
 			DB: bindings.d1({
 				name: "moon-blog",
 			}),
