@@ -1,0 +1,302 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Moon 博客",
+		"description": "Moon 的个人博客内容模型",
+		"author": "Moon"
+	},
+	"settings": {
+		"title": "Moon",
+		"tagline": "关于技术、创作与日常的记录。"
+	},
+	"collections": [
+		{
+			"slug": "posts",
+			"label": "文章",
+			"labelSingular": "文章",
+			"urlPattern": "/posts/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "featured_image",
+					"label": "封面图片",
+					"type": "image"
+				},
+				{
+					"slug": "content",
+					"label": "正文",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "excerpt",
+					"label": "摘要",
+					"type": "text"
+				}
+			]
+		},
+		{
+			"slug": "pages",
+			"label": "页面",
+			"labelSingular": "页面",
+			"urlPattern": "/pages/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "正文",
+					"type": "portableText",
+					"searchable": true
+				}
+			],
+			"commentsEnabled": false
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "category",
+			"label": "分类",
+			"labelSingular": "分类",
+			"hierarchical": true,
+			"collections": [
+				"posts"
+			],
+			"terms": [
+				{
+					"slug": "development",
+					"label": "技术"
+				},
+				{
+					"slug": "design",
+					"label": "设计"
+				},
+				{
+					"slug": "notes",
+					"label": "随笔"
+				}
+			]
+		},
+		{
+			"name": "tag",
+			"label": "标签",
+			"labelSingular": "标签",
+			"hierarchical": false,
+			"collections": [
+				"posts"
+			],
+			"terms": [
+				{
+					"slug": "webdev",
+					"label": "开发"
+				},
+				{
+					"slug": "opinion",
+					"label": "想法"
+				},
+				{
+					"slug": "tools",
+					"label": "工具"
+				},
+				{
+					"slug": "creativity",
+					"label": "创作"
+				}
+			]
+		}
+	],
+	"bylines": [
+		{
+			"id": "byline-editorial",
+			"slug": "emdash-editorial",
+			"displayName": "Moon"
+		},
+		{
+			"id": "byline-guest",
+			"slug": "guest-contributor",
+			"displayName": "特约作者",
+			"isGuest": true
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "主导航",
+			"items": [
+				{
+					"type": "custom",
+					"label": "首页",
+					"url": "/"
+				},
+				{
+					"type": "custom",
+					"label": "文章",
+					"url": "/posts"
+				}
+			]
+		}
+	],
+	"widgetAreas": [
+		{
+			"name": "sidebar",
+			"label": "侧边栏",
+			"description": "文章页面侧边栏",
+			"widgets": [
+				{
+					"type": "component",
+					"componentId": "core:search",
+					"title": "搜索"
+				},
+				{
+					"type": "component",
+					"componentId": "core:categories",
+					"title": "分类"
+				},
+				{
+					"type": "component",
+					"componentId": "core:tags",
+					"title": "标签"
+				},
+				{
+					"type": "component",
+					"componentId": "core:recent-posts",
+					"title": "最新文章",
+					"props": {
+						"count": 5,
+						"showDate": true
+					}
+				},
+				{
+					"type": "component",
+					"componentId": "core:archives",
+					"title": "归档",
+					"props": {
+						"type": "monthly",
+						"limit": 6
+					}
+				}
+			]
+		},
+		{
+			"name": "footer",
+			"label": "页脚",
+			"description": "网站页脚",
+			"widgets": [
+				{
+					"type": "content",
+					"title": "关于",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "记录技术、创作与日常。",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						}
+					]
+				}
+			]
+		}
+	],
+	"sections": [
+		{
+			"slug": "newsletter-signup",
+			"title": "订阅更新",
+			"description": "新文章发布通知",
+			"keywords": [
+				"newsletter",
+				"subscribe",
+				"email",
+				"cta"
+			],
+			"source": "theme",
+			"content": [
+				{
+					"_type": "block",
+					"style": "h3",
+					"children": [
+						{
+							"_type": "span",
+							"text": "Stay in the loop",
+							"_key": "k1"
+						}
+					],
+					"_key": "k0"
+				},
+				{
+					"_type": "block",
+					"style": "normal",
+					"children": [
+						{
+							"_type": "span",
+							"text": "Get notified when new posts are published. No spam, unsubscribe anytime.",
+							"_key": "k3"
+						}
+					],
+					"_key": "k2"
+				}
+			]
+		},
+		{
+			"slug": "about-author",
+			"title": "作者简介",
+			"description": "博客作者简介",
+			"keywords": [
+				"author",
+				"bio",
+				"about"
+			],
+			"source": "theme",
+			"content": [
+				{
+					"_type": "block",
+					"style": "normal",
+					"children": [
+						{
+							"_type": "span",
+							"text": "A software developer who writes about building things on the web. Based somewhere with good coffee and reliable internet.",
+							"_key": "k1"
+						}
+					],
+					"_key": "k0"
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [],
+		"posts": []
+	}
+}
