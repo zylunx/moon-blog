@@ -1,6 +1,6 @@
 import { bindings, defineConfig, exports, triggers } from "cf/config";
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
 	worker: {
 		name: "moon-blog",
 		compatibilityDate: "2026-02-24",
@@ -11,11 +11,14 @@ export default defineConfig({
 		// limits: {
 		// 	cpuMs: 300000,
 		// },
-		triggers: [
-			triggers.scheduled({
-				schedule: "* * * * *",
-			}),
-		],
+		// Worker Previews reject Build Output that declares triggers, so only production builds register the cron.
+		triggers: isPreview
+			? []
+			: [
+					triggers.scheduled({
+						schedule: "* * * * *",
+					}),
+				],
 		env: {
 			AI: bindings.ai({ dev: { remote: true } }),
 			DB: bindings.d1({
@@ -41,4 +44,4 @@ export default defineConfig({
 			}),
 		},
 	},
-});
+}));

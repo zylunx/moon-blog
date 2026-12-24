@@ -48,6 +48,8 @@ Preview: npx cf previews deploy
 
 之后推送到 `main` 就会由 Cloudflare 自动构建和部署，部署凭据由 Cloudflare 管理，不需要写入仓库或 GitHub Secrets。
 
+Worker Previews 不支持 Build Output 里的 `triggers`（例如定时任务），因此 `cloudflare.config.ts` 在 Preview 构建（`isPreview: true`）中不会注册 cron 触发器，只有生产构建保留它，避免 PR 的预览构建在 `npx cf previews deploy` 阶段失败。
+
 ## 路由
 
 | 内容 | 路径 |
