@@ -1,6 +1,6 @@
 import { bindings, defineConfig, exports, triggers } from "cf/config";
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
 	worker: {
 		name: "moon-blog",
 		compatibilityDate: "2026-02-24",
@@ -11,11 +11,14 @@ export default defineConfig({
 		// limits: {
 		// 	cpuMs: 300000,
 		// },
-		triggers: [
-			triggers.scheduled({
-				schedule: "* * * * *",
-			}),
-		],
+		// Worker Previews reject Build Output that declares triggers, so only production builds register the cron.
+		triggers: isPreview
+			? []
+			: [
+					triggers.scheduled({
+						schedule: "* * * * *",
+					}),
+				],
 		env: {
 			AI: bindings.ai({ dev: { remote: true } }),
 			DB: bindings.d1({
@@ -28,6 +31,10 @@ export default defineConfig({
 				worker: "moon-blog",
 				exportName: "EmDashRoom",
 			}),
+			// Encrypts plugin secret settings (e.g. Moon AI third-party API key).
+			// Local dev reads the value from .env; production needs the same
+			// secret uploaded via `pnpm exec cf workers secrets update EMDASH_ENCRYPTION_KEY`.
+			EMDASH_ENCRYPTION_KEY: bindings.secret(),
 			// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
 			// LOADER: bindings.workerLoader(),
 		},
@@ -37,4 +44,4 @@ export default defineConfig({
 			}),
 		},
 	},
-});
+}));
