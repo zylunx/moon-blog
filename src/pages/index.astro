@@ -6,6 +6,7 @@ import {
 } from "emdash";
 import Base from "../layouts/Base.astro";
 import PostCard from "../components/PostCard.astro";
+import AnnouncementBar from "../components/AnnouncementBar.astro";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 // Limit to what we render (1 featured + 6 grid). The DB does the slicing
@@ -62,6 +63,7 @@ const gridPostsWithTags = gridPosts.map((post) => ({
 ---
 
 <Base title={siteTitle} description={siteTagline}>
+	<AnnouncementBar />
 	<header class="band intro">
 		<div class="frame home-intro">
 			<div>

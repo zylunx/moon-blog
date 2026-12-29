@@ -1,0 +1,188 @@
+---
+import { getEmDashCollection } from "emdash";
+
+const { entries, cacheHint } = await getEmDashCollection("announcements", {
+	orderBy: { published_at: "desc" },
+	limit: 1,
+});
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const announcement = entries[0];
+---
+
+{
+	announcement?.data.message && (
+		<section
+			class="announcement band"
+			data-announcement-id={announcement.id}
+			aria-label="站点公告"
+		>
+			<div class="frame">
+				<div class="announcement__surface">
+					<span class="announcement__mark" aria-hidden="true">公告</span>
+					<div class="announcement__copy">
+						<strong>{announcement.data.title}</strong>
+						<p>{announcement.data.message}</p>
+					</div>
+					{announcement.data.link_url && (
+						<a class="announcement__link" href={String(announcement.data.link_url)}>
+							{announcement.data.link_label || "了解更多"}
+						</a>
+					)}
+					<button
+						class="announcement__close"
+						type="button"
+						aria-label="关闭公告"
+						data-announcement-close
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linecap="round"
+							aria-hidden="true"
+						>
+							<path d="m6 6 12 12M18 6 6 18" />
+						</svg>
+					</button>
+				</div>
+			</div>
+		</section>
+	)
+}
+
+<script>
+	const announcement = document.querySelector<HTMLElement>("[data-announcement-id]");
+	const closeButton = announcement?.querySelector<HTMLButtonElement>(
+		"[data-announcement-close]",
+	);
+
+	if (announcement && closeButton) {
+		const key = `moon-announcement-dismissed:${announcement.dataset.announcementId}`;
+		try {
+			if (sessionStorage.getItem(key) === "1") announcement.hidden = true;
+		} catch {
+			// The notice remains usable when browser storage is unavailable.
+		}
+		closeButton.addEventListener("click", () => {
+			announcement.hidden = true;
+			try {
+				sessionStorage.setItem(key, "1");
+			} catch {
+				// Hiding the current notice does not depend on storage.
+			}
+		});
+	}
+</script>
+
+<style>
+	.announcement {
+		padding-block: var(--spacing-4);
+	}
+
+	.announcement[hidden] {
+		display: none;
+	}
+
+	.announcement__surface {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-4);
+		min-width: 0;
+		padding: var(--spacing-4) var(--spacing-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xl);
+		background: light-dark(rgb(255 255 255 / 0.7), rgb(28 31 37 / 0.72));
+		box-shadow: var(--shadow-card);
+		backdrop-filter: blur(14px) saturate(1.2);
+		-webkit-backdrop-filter: blur(14px) saturate(1.2);
+	}
+
+	.announcement__mark {
+		flex: 0 0 auto;
+		padding: 4px 9px;
+		border-radius: var(--radius-full);
+		background: var(--color-brand-ring);
+		color: var(--color-brand);
+		font-size: var(--font-size-xs);
+		font-weight: 600;
+	}
+
+	.announcement__copy {
+		min-width: 0;
+		flex: 1;
+	}
+
+	.announcement__copy strong {
+		display: block;
+		font-size: var(--font-size-sm);
+	}
+
+	.announcement__copy p {
+		margin-block-start: 2px;
+		color: var(--color-text-secondary);
+		font-size: var(--font-size-sm);
+	}
+
+	.announcement__link {
+		flex: 0 0 auto;
+		font-size: var(--font-size-sm);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.announcement__close {
+		display: grid;
+		place-items: center;
+		flex: 0 0 40px;
+		width: 40px;
+		aspect-ratio: 1;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--color-muted);
+		cursor: pointer;
+		transition:
+			color var(--transition-fast),
+			background-color var(--transition-fast);
+	}
+
+	.announcement__close:hover {
+		background: var(--color-fill);
+		color: var(--color-text);
+	}
+
+	.announcement__close svg {
+		width: 17px;
+		height: 17px;
+	}
+
+	@supports not (backdrop-filter: blur(1px)) {
+		.announcement__surface {
+			background: var(--color-surface);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.announcement__surface {
+			align-items: flex-start;
+			gap: var(--spacing-3);
+			padding: var(--spacing-4);
+		}
+
+		.announcement__mark {
+			display: none;
+		}
+
+		.announcement__link {
+			align-self: flex-end;
+		}
+
+		.announcement__close {
+			flex-basis: 36px;
+			width: 36px;
+		}
+	}
+</style>

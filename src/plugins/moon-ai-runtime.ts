@@ -1,14 +1,16 @@
+import { definePlugin, type RouteContext } from "emdash";
 import { env } from "virtual:emdash/env";
-import type { PluginContext, SandboxedPlugin } from "emdash/plugin";
+import type { PluginContext } from "emdash/plugin";
 import {
 	CUSTOM_MODEL_VALUE,
 	DEFAULT_WORKERS_AI_MODEL,
+	MODEL_OPTIONS,
+	THINKING_OPTIONS,
 	THINKING_VALUES,
 	WORKERS_AI_MODELS,
 	type MoonAiProvider,
 	type MoonAiThinking,
 } from "./moon-ai-options";
-
 const MAX_SOURCE_LENGTH = 12_000;
 
 type Action = "title" | "excerpt" | "tags" | "polish";
@@ -559,40 +561,67 @@ function patchFor(action: Action, text: string): Record<string, unknown> | undef
 	return undefined;
 }
 
-const plugin: SandboxedPlugin = {
-	routes: {
-		"editor/assist": {
-			permission: "content:read",
-			handler: async (routeCtx, ctx) => {
-				const input = (routeCtx.input ?? {}) as EditorInput;
-				const action = actionFrom(input);
-				if (!action) return { blocks: assistantBlocks() };
-				const fields = input.draft?.fields;
-				if (!fields) {
-					return {
-						blocks: assistantBlocks(),
-						toast: { type: "info", message: "请先点击操作，编辑器会读取当前草稿。" },
-					};
-				}
-				try {
-					const config = await readConfig(ctx);
-					const text = await runAi(action, fields, config, ctx);
-					return {
-						blocks: assistantBlocks({ action, text }),
-						patch: patchFor(action, text),
-						toast: { type: "success", message: "AI 建议已生成，请检查后应用。" },
-					};
-				} catch (error) {
-					ctx.log.error("generation failed", { message: errorMessage(error) });
-					const message = userFacingError(error);
-					return {
-						blocks: assistantBlocks(undefined, message),
-						toast: { type: "error", message },
-					};
-				}
+export function createPlugin() {
+	return definePlugin({
+		id: "moon-ai",
+		version: "0.2.0",
+		capabilities: [
+			"admin.editor-draft:read",
+			"admin.editor-draft:patch",
+			"network:request:unrestricted",
+		],
+		admin: {
+			settingsSchema: {
+				provider: {
+					type: "select",
+					label: "模型来源",
+					default: "workers-ai",
+					options: [
+						{ value: "workers-ai", label: "Cloudflare Workers AI（内置绑定）" },
+						{ value: "openai-compatible", label: "OpenAI 兼容接口" },
+					],
+				},
+				model: { type: "select", label: "模型", default: DEFAULT_WORKERS_AI_MODEL, options: MODEL_OPTIONS },
+				customModel: { type: "string", label: "自定义模型 ID" },
+				thinking: { type: "select", label: "思考强度", default: "default", options: THINKING_OPTIONS },
+				temperature: { type: "string", label: "温度（Temperature）" },
+				baseUrl: { type: "url", label: "第三方 Base URL", placeholder: "https://api.deepseek.com/v1" },
+				apiKey: { type: "secret", label: "第三方 API Key" },
+				extraParams: { type: "string", label: "额外请求参数（JSON，可选）", multiline: true },
+			},
+			editorPanels: [
+				{
+					id: "writing-assistant",
+					title: "✨ AI 写作助手",
+					route: "editor/assist",
+					collections: ["posts"],
+					draft: {
+						read: { fields: ["title", "content", "excerpt"] },
+						patch: { fields: ["title", "excerpt"] },
+					},
+				},
+			],
+		},
+		routes: {
+			"editor/assist": {
+				permission: "content:read",
+				handler: async (ctx: RouteContext<EditorInput>) => {
+					const input = (ctx.input ?? {}) as EditorInput;
+					const action = actionFrom(input);
+					if (!action) return { blocks: assistantBlocks() };
+					const fields = input.draft?.fields;
+					if (!fields) return { blocks: assistantBlocks(), toast: { type: "info", message: "请先点击操作，编辑器会读取当前草稿。" } };
+					try {
+						const config = await readConfig(ctx);
+						const text = await runAi(action, fields, config, ctx);
+						return { blocks: assistantBlocks({ action, text }), patch: patchFor(action, text), toast: { type: "success", message: "AI 建议已生成，请检查后应用。" } };
+					} catch (error) {
+						ctx.log.error("generation failed", { message: errorMessage(error) });
+						const message = userFacingError(error);
+						return { blocks: assistantBlocks(undefined, message), toast: { type: "error", message } };
+					}
+				},
 			},
 		},
-	},
-};
-
-export default plugin;
+	});
+}
