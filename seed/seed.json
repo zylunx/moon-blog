@@ -12,6 +12,37 @@
 	},
 	"collections": [
 		{
+			"slug": "announcements",
+			"label": "公告",
+			"labelSingular": "公告",
+			"urlPattern": "/announcements/{slug}",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "message",
+					"label": "公告内容",
+					"type": "text",
+					"required": true
+				},
+				{
+					"slug": "link_label",
+					"label": "链接文字",
+					"type": "string"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接地址",
+					"type": "url"
+				}
+			]
+		},
+		{
 			"slug": "posts",
 			"label": "文章",
 			"labelSingular": "文章",

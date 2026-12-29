@@ -5,6 +5,22 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface Announcement {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  message: string;
+  link_label?: string;
+  link_url?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Page {
   id: string;
   slug: string | null;
@@ -37,6 +53,7 @@ export interface Post {
 
 declare module "emdash" {
   interface EmDashCollections {
+    announcements: Announcement;
     pages: Page;
     posts: Post;
   }
