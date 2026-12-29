@@ -2,7 +2,9 @@ import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig(({ isPreview, mode }) => {
 	const preview = isPreview || mode === "preview";
-	const name = preview ? "moon-blog-preview" : "moon-blog";
+	// Workers Builds targets the existing Worker for branch previews. Only data bindings use the preview prefix.
+	const resource = preview ? "moon-blog-preview" : "moon-blog";
+	const name = isPreview ? "moon-blog" : resource;
 	return {
 		worker: {
 			name,
@@ -27,15 +29,20 @@ export default defineConfig(({ isPreview, mode }) => {
 					? {}
 					: { AI: bindings.ai({ dev: { remote: true } }) }),
 				DB: bindings.d1({
-					name,
+					name: resource,
 				}),
 				MEDIA: bindings.r2({
-					name: name + "-media",
+					name: resource + "-media",
 				}),
-				EMDASH_ROOMS: bindings.durableObject({
-					worker: name,
-					exportName: "EmDashRoom",
-				}),
+				// Branch previews must not join production editing rooms.
+				...(isPreview
+					? {}
+					: {
+							EMDASH_ROOMS: bindings.durableObject({
+								worker: name,
+								exportName: "EmDashRoom",
+							}),
+						}),
 				// Encrypts plugin secret settings (e.g. Moon AI third-party API key).
 				// Local dev reads the value from .env; production needs the same
 				// secret uploaded via `pnpm exec cf workers secrets update EMDASH_ENCRYPTION_KEY`.
