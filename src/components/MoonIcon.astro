@@ -1,0 +1,26 @@
+---
+const { name, size = 20 } = Astro.props;
+const paths: Record<string, string> = {
+	menu: "M3 6h18M3 12h18M3 18h18",
+	grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+	search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6",
+	dice: "M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10M12 7h.1M6 12h.1M9 16h.1M16 16h.1M19 12h.1",
+	chat: "M20 12a8 8 0 0 1-8 8H4l1.8-3A8 8 0 0 1 14 4m5-2v6m-3-3h6M8 12h.1m4 0h.1m4 0h.1",
+	star: "M12 2l3 6.5 7 1-5 5 1 7-6-3.4-6 3.4 1-7-5-5 7-1z",
+	hot: "M13 2c0 7-8 7-8 13a7 7 0 0 0 14 0c0-3-2-6-2-6l-2 3s2-6-2-10z",
+	book: "M5 19V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M9 7h6",
+	list: "M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4",
+	next: "m9 5 7 7-7 7",
+	prev: "m15 5-7 7 7 7",
+	up: "m5 15 7-7 7 7",
+	arrow: "M3 12h18m-7-7 7 7-7 7",
+	moon: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
+	tag: "M3 3h9l10 10-9 9L3 12zM8 8h.1",
+	chart: "M3 21h18M6 17v-6m6 6V4m6 13V8",
+	rss: "M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M5 18a1 1 0 1 1-1 1",
+	close: "M5 5l14 14M5 19 19 5",
+	music: "M9 18V5l12-2v13M9 18a3 3 0 1 0-6 0 3 3 0 1 0 6 0m12-2a3 3 0 1 0-6 0 3 3 0 1 0 6 0",
+	heart: "M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z",
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={['grid','star','hot'].includes(name)?'currentColor':'none'} stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d={paths[name]} /></svg>

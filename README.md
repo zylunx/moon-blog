@@ -2,25 +2,33 @@
 
 Moon 的中文个人博客，基于 [EmDash](https://github.com/emdash-cms/emdash) 和 Astro 构建，可部署到 Cloudflare Workers。
 
-## 功能
+## 本地运行
 
-- 中文博客首页、文章列表与文章详情
-- 分类、标签、全文搜索与 RSS
-- EmDash 内容管理后台：`/_emdash/admin`
-- 适配桌面和移动设备，支持明暗主题
+使用 Node.js 24 和 pnpm 10。开发命令在本地模拟 D1、R2 和会话，不会启用远程 Workers AI 或沙箱。只在本机运行开发服务器，EmDash 提供本地管理员快捷登录。
 
-## 本地开发
-
-需要 Node.js 与 pnpm。安装依赖并启动开发服务器：
-
-```bash
-pnpm install
+```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 `http://localhost:4321` 查看站点，访问 `http://localhost:4321/_emdash/admin` 管理内容。
+服务启动后，在另一个终端执行 `pnpm setup:local`。脚本只连接 `http://localhost:4321`，初始化本地管理员、分类、互动页面和缺失字段，将文章与互动页评论设为全量审核。已有同名字段类型不同会中止。
+
+- [网站首页](http://localhost:4321/) 和 [EmDash 后台](http://localhost:4321/_emdash/admin)
+- `pnpm setup:local --demo` 可选写入六篇本地示例文章。生产种子不含示例文章。
+- `pnpm test:local` 在服务运行时检查路由、统计及离线问答。
+- `pnpm check:local` 和 `pnpm build:local` 分别执行离线类型检查及构建。离线产物不含远程 AI 绑定，不应直接用于线上发布。
+
+## 内容与主题
+
+首页每页显示 20 篇文章。轮播依次选取「推荐轮播」与勾选「全站推荐」的文章，缺少推荐时回退到最新文章，最多五张。上传封面后可指定十六进制主题色。未提供封面的文章会展示本地插画。勾选「必看」的文章可在必看页按分类筛选。
+
+主题使用四个本地原生插件。后台插件设置里可以维护头像、社交主页、订阅地址、打赏二维码、站点说明和访客问答配额。友链申请通过待审核留言收集，站长核实后在友链集合中发布。装备、赞助、音乐和更新日志各有独立集合。互动页面使用 `about`、`equipment`、`link` 三个固定 slug，普通页面可用 `cookies`、`cc`、`rss` 覆盖或补充对应说明。
+
+访客问答只展示与已发布文章一致的原文摘录，未启用 AI 时回退到站内搜索。本地测试不要配置第三方模型密钥。访问统计按 UTC 日聚合，用按月变化的匿名标识估算访客数，共用同一出口的访客可能会被合并。访客计数和预算保存在当前 D1 的 `moon_*` 表中。统计查询依赖 EmDash 1.8 的数据表结构，升级时需复核。
 
 ## Cloudflare 部署
+
+已有站点上线前，先用 EmDash 的 schema API 在隔离预览环境补齐新增集合与字段，设置评论审核并核对互动页内容。单独部署代码不会升级已有模型。请勿对线上执行本地初始化脚本。
 
 项目配置使用 Cloudflare Workers、D1 和 R2。先登录 Cloudflare，再按 EmDash Cloudflare 部署文档配置资源与绑定：
 
@@ -61,6 +69,11 @@ Worker Previews 不支持 Build Output 里的 `triggers`（例如定时任务）
 | 标签 | `/tag/:slug` |
 | 搜索 | `/search` |
 | 独立页面 | `/pages/:slug` |
+| 归档、热门、必看 | `/archives/`、`/hot/`、`/must-read/` |
+| 分类和标签 | `/categories/`、`/tags/` 及其子页面 |
+| 关于、友链、装备 | `/about/`、`/link/`、`/equipment/` |
+| 统计和留言 | `/stats/`、`/recentcomments/` |
+| 订阅、协议、更新 | `/rss/`、`/cc/`、`/cookies/`、`/update/` |
 | RSS | `/rss.xml` |
 
 ## Moon AI 写作助手

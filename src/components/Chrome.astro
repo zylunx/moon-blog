@@ -1,0 +1,104 @@
+---
+import Icon from "./MoonIcon.astro";
+import { cards, safeLink, type Site } from "../utils/moon";
+interface Props {
+	info: Site;
+}
+const { info } = Astro.props;
+const { siteTitle, siteLogo, menu, categories, profile } = info;
+const tracks = (await cards(Astro, "music")).filter((t) => t.url);
+const groups: [string, string[][]][] = [
+	[
+		"文库",
+		[
+			["全部文章", "/archives/"],
+			["分类列表", "/categories/"],
+			["标签列表", "/tags/"],
+		],
+	],
+	[
+		"专栏",
+		[
+			["必看文章", "/must-read/"],
+			["热门文章", "/hot/"],
+			...categories.slice(0, 4).map((t) => [t.label, "/categories/" + t.slug + "/"]),
+		],
+	],
+	[
+		"友链",
+		[
+			["友链列表", "/link/"],
+			["最近评论", "/recentcomments/"],
+		],
+	],
+	[
+		"我的",
+		[
+			["我的装备", "/equipment/"],
+			["数据统计", "/stats/"],
+			["关于本站", "/about/"],
+		],
+	],
+];
+const links = [
+	...groups,
+	[
+		"协议",
+		[
+			["Cookies", "/cookies/"],
+			["版权协议", "/cc/"],
+		],
+	],
+	[
+		"博客",
+		[
+			["订阅", "/rss/"],
+			["主题更新", "/update/"],
+			["留言", "/about/#comments"],
+		],
+	],
+] as typeof groups;
+---
+<header id="mast">
+ <div class="nav-wrap">
+  <div class="pill brand"><button data-open="drawer" aria-label="应用菜单"><Icon name="menu"/></button>
+  <a href="/">{siteLogo?.url?<img src={siteLogo.url} alt={siteTitle}/>:siteTitle}</a></div>
+  <nav class="pill desktop">{groups.map(([title,items])=><div class="group"><button>{title}</button><div class="pop">{items.map(([label,href])=><a href={href}>{label}</a>)}</div></div>)}</nav>
+  <div class="pill actions">
+   <button data-action="random" title="随机文章"><Icon name="dice"/></button>
+   <button data-open="find" title="站内搜索"><Icon name="search"/></button>
+   <button data-open="ask" title="智能对话" class="phone"><Icon name="chat"/></button>
+   <button data-open="control" title="中控台" class="desktop"><Icon name="grid" size={18}/></button>
+   <button data-action="top" class="progress" title="返回顶部" hidden>0</button>
+  </div>
+ </div>
+</header>
+<slot/>
+<footer class="frame foot">
+ <div class="social"><a href="/rss.xml" title="RSS"><Icon name="rss"/></a><button data-action="top" title="返回顶部"><Icon name="up"/></button><button data-action="theme" title="切换明暗"><Icon name="moon"/></button></div>
+ <div class="footlinks">{links.map(([label,items])=><section><strong>{label}</strong>{items.map(([text,url])=><a href={url}>{text}</a>)}</section>)}</div>
+ <div class="legal"><strong>© {new Date().getFullYear()} {siteTitle}</strong><span>{String(profile.footer??info.siteTagline)}</span><a href="/update/">主题</a><a href="/rss/">订阅</a>{Astro.locals.user&&<a href="/_emdash/admin">管理后台</a>}</div>
+</footer>
+<div class="float-left">{tracks.length>0&&<button title="音乐" data-open="player"><Icon name="music"/></button>}<button data-action="theme" title="切换明暗"><Icon name="moon" size={17}/></button></div>
+<button class="bot" data-open="ask" aria-label="Moon AI"><img src="/moon.svg" alt=""/></button>
+<dialog id="drawer"><button class="x" data-close aria-label="关闭">×</button><h2>{siteTitle}</h2>
+ <div class="chips">{menu.map(i=><a href={safeLink(i.url)}>{i.label}</a>)}<button data-open="control">中控台</button></div>
+ {groups.map(([label,items])=><section><h3>{label}</h3><div class="chips">{items.map(([text,href])=><a href={href}>{text}</a>)}</div></section>)}
+</dialog>
+<dialog id="find"><button class="x" data-close aria-label="关闭">×</button><h2>站内搜索</h2>
+ <form action="/search" class="input-row"><input name="q" type="search" placeholder="搜索文章" required autofocus/><button class="solid">搜索</button></form>
+ <div id="suggest" aria-live="polite"></div><div class="chips">{info.tags.slice(0,12).map(t=><a href={'/tags/'+t.slug+'/'}>#{t.label}</a>)}</div>
+</dialog>
+<dialog id="ask"><button class="x" data-close aria-label="关闭">×</button><h2>Moon AI</h2><p>根据本站已发布的文章回答，附上原文链接。</p>
+ <form class="input-row question"><input placeholder="想了解什么？" maxlength="220" required autofocus/><button class="solid">发送</button></form><div id="answer" aria-live="polite"></div>
+</dialog>
+<dialog id="control"><button class="x" data-close aria-label="关闭">×</button><h2>中控台</h2><div class="chips">
+ <button data-action="theme">显示模式</button><button data-action="aside">边栏</button><button data-action="keys">快捷键</button><button data-action="lang">简繁转换</button>{tracks.length>0&&<button data-open="player">音乐</button>}</div>
+ <details><summary>博客快捷键</summary><p>Shift + A 中控台 · D 明暗切换 · H 首页 · L 友链 · K 快捷键 · M 音乐 · T 朗读 · P 播客 · C 问答 · Ctrl/⌘ + K 搜索</p></details>
+ <h3>发布热力图</h3><div id="heat"></div>
+ <div class="columns">{['最近文章','必看文章','最近评论'].map((title,i)=><section><h3>{title}</h3><div data-feed={['recent','must','comments'][i]}></div></section>)}</div>
+</dialog>
+{tracks.length>0&&<dialog id="player"><button class="x" data-close>×</button><h2>音乐</h2><audio controls></audio>{tracks.map(t=><button class="row" data-track={t.url}>{t.title}</button>)}</dialog>}
+<dialog id="lightbox"><button class="x" data-close aria-label="关闭">×</button><img alt="图片预览"/></dialog>
+<div id="context" hidden class="panel"><button data-action="copy">复制</button><button data-action="quote">引用到评论</button><button data-open="find">站内搜索</button><button data-action="random">随便逛逛</button><button data-action="theme">深色模式</button><button data-action="lang">简繁转换</button><button data-open="control">中控台</button></div>
+<output id="toast" hidden></output>

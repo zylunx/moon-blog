@@ -1,0 +1,15 @@
+---
+import type { Post } from "../../emdash-env";
+import Cover from "./Cover.astro";
+import Icon from "./MoonIcon.astro";
+interface Props {
+	slides: { title: string; url: string; image?: Post["featured_image"] }[];
+}
+const { slides } = Astro.props;
+---
+<section class="carousel" aria-label="全站推荐">
+ {slides.map((slide,i)=><a href={slide.url} class:list={['slide',{active:!i}]} tabindex={i?-1:0} aria-hidden={!!i}>
+ <Cover image={slide.image} title={slide.title} hero priority={!i}/><strong>{slide.title}</strong></a>)}
+ <div class="dots"><Icon name="star" size={13}/>全站推荐{slides.length>1&&slides.map((_,i)=><button class:list={{active:!i}} data-slide={i} aria-label={'推荐 '+(i+1)}/>)}</div>
+ {slides.length>1&&<div class="stepper"><button data-step="-1" title="上一条"><Icon name="prev"/></button><button data-step="1" title="下一条"><Icon name="next"/></button></div>}
+</section>

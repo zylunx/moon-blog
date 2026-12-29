@@ -1,0 +1,103 @@
+---
+import { getEmDashCollection, getTermsForEntries } from "emdash";
+import { site, cards, pathFor } from "../utils/moon";
+import Base from "../layouts/Base.astro";
+import Aside from "./Aside.astro";
+import Carousel from "./Carousel.astro";
+import Story from "./PostCard.astro";
+import Icon from "./MoonIcon.astro";
+import Announcement from "./AnnouncementBar.astro";
+const { mode, term } = Astro.props;
+const info = await site(Astro);
+const home = mode === "home",
+	hot = mode === "hot",
+	must = mode === "must-read",
+	archive = mode === "archives";
+const title = home
+	? info.siteTitle
+	: hot
+		? "热门文章"
+		: must
+			? "必看精选"
+			: archive
+				? "全部文章"
+				: term?.label;
+const qs = Astro.url.searchParams;
+const page = Math.max(1, Math.min(10000, Number.parseInt(qs.get("page") ?? "1") || 1));
+const year = Number(qs.get("year")),
+	category = qs.get("category");
+const where: Record<string, string | { gte: string; lt: string }> = {};
+if (term) where[mode] = term.slug;
+if (must) {
+	where.is_must_read = "1";
+	if (category) where.category = category;
+}
+if (archive && Number.isInteger(year) && year > 1900 && year < 9999)
+	where.published_at = { gte: year + "-01-01", lt: year + 1 + "-01-01" };
+const cursor = qs.get("cursor");
+const [result, banners, featured] = await Promise.all([
+	getEmDashCollection("posts", {
+		limit: 20,
+		where,
+		orderBy: { published_at: "desc" },
+		...(cursor ? { cursor } : { offset: (page - 1) * 20 }),
+	}),
+	home && page === 1 ? cards(Astro, "banners") : [],
+	home && page === 1
+		? getEmDashCollection("posts", {
+				limit: 5,
+				where: { is_featured: "1" },
+				orderBy: { feature_order: "asc" },
+			})
+		: null,
+]);
+if (result.error) throw result.error;
+if (Astro.cache?.enabled) {
+	Astro.cache.set(result.cacheHint);
+	if (featured) Astro.cache.set(featured.cacheHint);
+}
+const posts = result.entries;
+const cats = await getTermsForEntries(
+	"posts",
+	posts.map((p) => p.data.id),
+	"category",
+);
+const slides = [
+	...banners.filter((b) => b.url),
+	...(featured?.entries.length ? featured.entries : posts.slice(0, 5)).map((p) => ({
+		url: pathFor(p.id),
+		title: p.data.title,
+		image: p.data.featured_image,
+	})),
+].slice(0, 5);
+const tabs = [
+	["精选", "/", "star"],
+	["热门", "/hot/", "hot"],
+	["必看", "/must-read/", "book"],
+	["全部文章", "/archives/", "list"],
+	...info.categories.map((c) => [c.label, "/categories/" + c.slug + "/", ""]),
+];
+const paginate = (n: number) => {
+	const q = new URLSearchParams(qs);
+	q.delete("cursor");
+	q.set("page", String(n));
+	return "?" + q;
+};
+---
+<Base info={info} title={title} description={term?.description??info.siteTagline}>
+ <div class="frame">
+ {!home&&<h1 class="page-title">{title}</h1>}
+ <div class="categories"><nav>{tabs.map(([name,href,icon],i)=><a href={href} class:list={{active:i===0?home:i===1?hot:i===2?must:i===3?archive:mode==='category'&&name===title}}>{icon&&<Icon name={icon} size={14}/>}{name}</a>)}</nav><button data-action="more" title="更多分类">»</button><a href="/categories/">更多</a></div>
+ <div class="split">
+ <section>
+ {home&&page===1&&<><Announcement/>{slides.length>0?<Carousel slides={slides}/>:<Carousel slides={[{title:info.siteTagline,url:'/about/'}]}/>}</>}
+ {must&&<div class="chips"><a href="?">全部</a>{info.categories.map(c=><a class:list={{active:category===c.slug}} href={'?category='+c.slug}>{c.label}</a>)}</div>}
+ {archive&&<div class="chips" id="years"><a href="?">全部</a></div>}
+ {hot?<div class="panel"><div class="chips">{['当日','最近一个月','最近一年'].map((label,i)=><button class:list={{active:!i}} data-days={[1,30,365][i]}>{label}</button>)}</div><div id="ranking" data-feed="hot"></div></div>:<>
+ {posts.length?<div class:list={['stories',{stack:!home}]}>{posts.map((post,i)=><Story post={post} first={home&&i===0&&page===1} category={cats.get(post.data.id)?.[0]?.label} compact={!home}/>)}</div>:<div class="panel empty"><h2>{home?'还没有文章':'这里暂时没有文章'}</h2><a href={home?'/_emdash/admin/content/posts/new':'/'}>{home?'写第一篇文章':'返回首页'} →</a></div>}
+ {(page>1||result.hasMore||cursor)&&<nav class="pager chips">{page>1&&<a href={paginate(page-1)}>上一页</a>}{page>2&&<a href={paginate(1)}>1</a>}{page>3&&'…'}{page>1&&<a href={paginate(page-1)}>{page-1}</a>}<b class="active">{page}</b>{result.hasMore&&<><a href={paginate(page+1)}>{page+1}</a><a href={cursor&&result.nextCursor?'?cursor='+encodeURIComponent(result.nextCursor):paginate(page+1)}>下一页</a></>}</nav>}
+ </>}
+ </section>
+ <Aside info={info}/>
+ </div></div>
+</Base>

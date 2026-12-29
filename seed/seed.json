@@ -16,7 +16,10 @@
 			"label": "公告",
 			"labelSingular": "公告",
 			"urlPattern": "/announcements/{slug}",
-			"supports": ["drafts", "revisions"],
+			"supports": [
+				"drafts",
+				"revisions"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -54,7 +57,7 @@
 				"search",
 				"seo"
 			],
-			"commentsEnabled": false,
+			"commentsEnabled": true,
 			"fields": [
 				{
 					"slug": "title",
@@ -78,6 +81,51 @@
 					"slug": "excerpt",
 					"label": "摘要",
 					"type": "text"
+				},
+				{
+					"slug": "is_featured",
+					"label": "全站推荐",
+					"type": "boolean"
+				},
+				{
+					"slug": "feature_order",
+					"label": "推荐排序",
+					"type": "integer"
+				},
+				{
+					"slug": "is_must_read",
+					"label": "必看",
+					"type": "boolean"
+				},
+				{
+					"slug": "theme_color",
+					"label": "主题色",
+					"type": "string"
+				},
+				{
+					"slug": "ai_summary",
+					"label": "智能摘要",
+					"type": "text"
+				},
+				{
+					"slug": "audio_url",
+					"label": "播客音频",
+					"type": "url"
+				},
+				{
+					"slug": "copyright_type",
+					"label": "版权声明",
+					"type": "string"
+				},
+				{
+					"slug": "location",
+					"label": "发布地点",
+					"type": "string"
+				},
+				{
+					"slug": "is_original",
+					"label": "原创",
+					"type": "boolean"
 				}
 			]
 		},
@@ -109,6 +157,297 @@
 				}
 			],
 			"commentsEnabled": false
+		},
+		{
+			"slug": "friends",
+			"label": "友链",
+			"labelSingular": "友链",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				},
+				{
+					"slug": "group_name",
+					"label": "分组",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "equipment",
+			"label": "装备",
+			"labelSingular": "装备",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				},
+				{
+					"slug": "group_name",
+					"label": "分组",
+					"type": "string"
+				},
+				{
+					"slug": "spec",
+					"label": "规格",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "sponsors",
+			"label": "赞助商",
+			"labelSingular": "赞助商",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "banners",
+			"label": "推荐轮播",
+			"labelSingular": "推荐轮播",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "music",
+			"label": "音乐",
+			"labelSingular": "音乐",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				},
+				{
+					"slug": "artist",
+					"label": "艺术家",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "updates",
+			"label": "更新日志",
+			"labelSingular": "更新日志",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": false,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "community",
+			"label": "互动页面",
+			"labelSingular": "互动页面",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"commentsEnabled": true,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "标题",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "简介",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "图片",
+					"type": "image"
+				},
+				{
+					"slug": "link_url",
+					"label": "链接",
+					"type": "url"
+				},
+				{
+					"slug": "sort_order",
+					"label": "显示顺序",
+					"type": "integer"
+				},
+				{
+					"slug": "content",
+					"label": "正文",
+					"type": "portableText"
+				}
+			]
 		}
 	],
 	"taxonomies": [
@@ -328,6 +667,32 @@
 	],
 	"content": {
 		"pages": [],
-		"posts": []
+		"posts": [],
+		"community": [
+			{
+				"slug": "about",
+				"status": "published",
+				"data": {
+					"title": "关于本站"
+				},
+				"id": "community-about"
+			},
+			{
+				"slug": "equipment",
+				"status": "published",
+				"data": {
+					"title": "我的装备"
+				},
+				"id": "community-equipment"
+			},
+			{
+				"slug": "link",
+				"status": "published",
+				"data": {
+					"title": "友情链接"
+				},
+				"id": "community-link"
+			}
+		]
 	}
 }

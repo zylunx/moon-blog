@@ -1,0 +1,70 @@
+---
+import { getPluginSettings, getEmDashEntry } from "emdash";
+import { PortableText, Image } from "emdash/ui";
+import { site, cards, safeLink, date } from "../utils/moon";
+import Base from "../layouts/Base.astro";
+import Discussion from "../components/Discussion.astro";
+import "../styles/prose.css";
+const titles: Record<string, string> = {
+	categories: "分类",
+	tags: "标签",
+	about: "关于本站",
+	link: "友情链接",
+	equipment: "我的装备",
+	stats: "博客统计",
+	recentcomments: "最近评论",
+	rss: "订阅本站",
+	cc: "版权协议",
+	cookies: "Cookies 使用说明",
+	update: "主题更新日志",
+};
+const key = Astro.params.section ?? "";
+if (!Object.hasOwn(titles, key)) return Astro.rewrite("/404");
+const title = titles[key];
+const info = await site(Astro);
+const { siteTitle, siteTagline, profile } = info;
+const terms = key === "categories" ? info.categories : key === "tags" ? info.tags : null;
+const interactive = ["about", "equipment", "link"].includes(key);
+const result = interactive ? await getEmDashEntry("community", key) : await getEmDashEntry("pages", key);
+if (Astro.cache?.enabled) Astro.cache.set(result.cacheHint);
+const entry = result.entry;
+const items =
+	key === "link"
+		? await cards(Astro, "friends")
+		: key === "equipment"
+			? await cards(Astro, "equipment")
+			: key === "update"
+				? await cards(Astro, "updates")
+				: [];
+const groups = Map.groupBy(items, (item) =>
+	"group_name" in item && item.group_name ? String(item.group_name) : title,
+);
+const community = key === "link" ? await getPluginSettings("moon-community") : {};
+const subscribe = safeLink(profile.subscribe);
+---
+<Base info={info} title={title} content={entry?{collection:interactive?'community':'pages',id:entry.data.id,slug:key}:undefined}>
+ <div class="frame subpage">
+ <h1 class="page-title">{title}</h1>
+ {terms&&<>
+ <div class="chips"><a href="/categories/">{info.categories.length} 分类</a><a href="/tags/">{info.tags.length} 标签</a><a href="/archives/">全部文章</a></div>
+ <div class="tiles">{terms.map(t=><section class="panel tile"><h2><a href={'/'+key+'/'+t.slug+'/'}>{key==='tags'?'# ':''}{t.label} <small>{t.count}</small></a></h2><p>{t.description}</p><div data-term={t.id}></div></section>)}</div></>}
+ {key==='about'&&<><div class="columns">
+ <section class="panel feature"><img src={safeLink(profile.avatar)||info.siteLogo?.url||'/moon.svg'} alt={siteTitle}/><span>你好，很高兴认识你 👋</span><h2>我是 {siteTitle}</h2><p>{siteTagline}</p></section>
+ <section class="panel"><h2>兴趣与技能</h2><p>{String(profile.skills||siteTagline)}</p><h3>最近在写</h3><div data-feed="recent"></div></section></div>
+ <div class="tiles"><a class="panel tile" href="/equipment/"><h2>我的装备 ↗</h2>日常使用的工具和设备</a><a class="panel tile" href="/stats/"><h2>博客统计 ↗</h2>文章、评论和访问趋势</a></div></>}
+ {key==='link'&&<><div class="chips"><button data-action="apply" data-template={String(community.application??"站点名称：\n站点链接：\n简介：")}>申请友链</button><button data-action="friend">随机访问</button><a href="#comments">反馈异常链接</a></div><input class="filter" type="search" placeholder="搜索友链" aria-label="搜索友链"/></>}
+ {Array.from(groups,([group,rows])=><section><h2>{group!==title?group:''}</h2><div class="tiles">{rows.map(item=>
+ <a class="panel tile" href={item.url||undefined} data-friend={key==='link'?item.url:undefined} rel="noopener noreferrer">
+ {item.image&&<Image image={item.image}/>}<h2>{item.title}</h2>{'spec' in item&&<small>{String(item.spec??'')}</small>}{key==='update'&&<small>{date(item.publishedAt)}</small>}<p>{item.description}</p></a>)}</div></section>)}
+ {['link','equipment','update'].includes(key)&&!items.length&&<div class="panel empty">{key==='link'?'还没有公开的友链，可以在下方留言申请。':key==='equipment'?'暂未发布装备。':'暂无公开更新记录。'}</div>}
+ {key==='recentcomments'&&<section class="panel" data-feed="comments" id="recentcomments"></section>}
+ {key==='stats'&&<>
+ <div data-stats></div><section class="panel"><h2>访问量趋势</h2><p>浏览量 PV · 访客数 UV</p><div class="chips"><button data-period="day" class="active">最近 30 天</button><button data-period="month">最近 12 个月</button></div><div id="chart"></div><div id="range"></div></section>
+ <section class="panel"><h2>年度文章分布</h2><div id="annual"></div></section></>}
+ {key==='rss'&&<div class="tiles"><a href="/rss.xml" class="panel feature"><h2>RSS ↗</h2>订阅全部文章和摘要</a>{subscribe&&<a class="panel tile" href={subscribe}><h2>公众号订阅 ↗</h2></a>}</div>}
+ {key==='cookies'&&!entry&&<section class="panel prose"><p>本站用 Cookie 记录明暗模式，并用浏览器本地存储保存已读文章、快捷键和侧栏偏好。登录后台需要会话 Cookie。</p><p>访问统计使用短期匿名标识估算访客人数。访客问答在启用后会向 Cloudflare Workers AI 发送问题和文章片段，请勿提交个人敏感信息。</p></section>}
+ {key==='cc'&&!entry&&<section class="panel prose"><h2>作品使用说明</h2><p>请以每篇文章末尾的授权说明为准。如需转载或使用未注明授权的作品，请先联系作者。</p><a href="/about/#comments">联系作者 →</a></section>}
+ {entry&&(entry.data.content?.length||("description" in entry.data&&entry.data.description))?<section class="panel prose" {...entry.edit.content}>{'description' in entry.data&&entry.data.description&&<p>{entry.data.description}</p>}<PortableText value={entry.data.content}/></section>:null}
+ {interactive&&entry&&<Discussion collection="community" contentId={entry.data.id}/>}
+ </div>
+</Base>

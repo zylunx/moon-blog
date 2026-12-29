@@ -1,0 +1,25 @@
+---
+import type { Site } from "../utils/moon";
+import { cards, safeLink } from "../utils/moon";
+import Icon from "./MoonIcon.astro";
+import { Image } from "emdash/ui";
+interface Props {
+	info: Site;
+	article?: boolean;
+}
+const { info, article } = Astro.props;
+const { profile, siteTitle, siteTagline, siteLogo, tags } = info;
+const sponsors = profile.showSponsors === false ? [] : await cards(Astro, "sponsors");
+---
+<aside class="rail">
+ <section class="author"><small id="hello">今天也要开心呀</small><a class="avatar" href="/about/"><img src={safeLink(profile.avatar)||siteLogo?.url||'/moon.svg'} alt={siteTitle}/><span>😊</span></a>
+ <div class="identity"><a href="/about/"><strong>{siteTitle}</strong><div>{siteTagline}</div></a>
+ {safeLink(profile.social)&&<a href={safeLink(profile.social)} title="社交主页"><Icon name="heart"/></a>}<a href="/rss.xml" title="订阅"><Icon name="rss"/></a></div></section>
+ <a class="subscribe" href={safeLink(profile.subscribe)||'/rss/'}><Icon name="rss"/>{safeLink(profile.subscribe)?'公众号订阅':'订阅博客'}<Icon name="arrow"/></a>
+ {sponsors.length>0&&<section class="panel"><h3><Icon name="heart" size={16}/>正在赞助本站</h3><div class="chips">{sponsors.map(s=><a href={s.url}>{s.image&&<Image image={s.image}/>}{s.title}</a>)}</div></section>}
+ <section class="panel"><h3><Icon name="hot" size={16}/>今日热门<a href="/hot/">更多 ↗</a></h3><div data-feed="hot"></div></section>
+ {article?<section class="panel"><h3>最近发布</h3><div data-feed="recent"></div></section>:<>
+ <section class="panel"><h3><Icon name="tag" size={16}/>标签<a href="/tags/">更多 ↗</a></h3><div class="chips">{tags.slice(0,12).map(t=><a href={'/tags/'+t.slug+'/'}>#{t.label} <small>{t.count}</small></a>)}</div></section>
+ <section class="panel" hidden={profile.showStats===false}><h3><Icon name="chart" size={16}/>网站统计<a href="/stats/">更多 ↗</a></h3><div data-stats></div></section></>}
+ {article&&<nav class="panel toc" hidden><h3>文章目录</h3></nav>}
+</aside>
