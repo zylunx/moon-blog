@@ -1,0 +1,10 @@
+---
+import { getTaxonomyTermsWithCacheHint, decodeSlug } from "emdash";
+import Library from "../../components/Library.astro";
+const mode = "category";
+const result = await getTaxonomyTermsWithCacheHint(mode, { includeCounts: false });
+if (Astro.cache?.enabled) Astro.cache.set(result.cacheHint);
+const term = result.data.find((t) => t.slug === decodeSlug(Astro.params.slug));
+if (!term) return Astro.rewrite("/404");
+---
+<Library mode={mode} term={term}/>

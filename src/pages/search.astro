@@ -2,9 +2,10 @@
 export const prerender = false;
 
 import { search, SearchUnavailableError, type SearchResponse } from "emdash";
+import { titleMatches } from "../utils/title-search";
 import Base from "../layouts/Base.astro";
 
-const query = Astro.url.searchParams.get("q")?.trim() || "";
+const query = Astro.url.searchParams.get("q")?.trim().slice(0, 220) || "";
 
 // Use the FTS-backed search() API instead of loading every post and
 // filtering in JS. FTS scales as the post count grows, returns ranked
@@ -37,8 +38,7 @@ function escapeHtml(text: string) {
 const rows = results.map((result) => {
 	const title = result.title ?? "Untitled";
 	const snippetIsTitle =
-		result.snippet?.replaceAll("<mark>", "").replaceAll("</mark>", "") ===
-		escapeHtml(title);
+		result.snippet?.replaceAll("<mark>", "").replaceAll("</mark>", "") === escapeHtml(title);
 	return {
 		path: `/posts/${result.slug ?? result.id}`,
 		title,
@@ -47,9 +47,24 @@ const rows = results.map((result) => {
 	};
 });
 
-const countLabel = nextCursor
-	? `前 ${rows.length} 条结果`
-	: `${rows.length} 条结果`;
+if (query && rows.length < 30) {
+	for (const hit of await titleMatches(query)) {
+		const path = "/posts/" + hit.slug;
+		if (rows.some((row) => row.path === path)) continue;
+		rows.push({
+			title: hit.title,
+			path,
+			titleHtml: escapeHtml(hit.title).replaceAll(
+				escapeHtml(query),
+				(mark) => "<mark>" + mark + "</mark>",
+			),
+			snippet: undefined,
+		});
+		if (rows.length >= 30) break;
+	}
+	if (rows.length) searchUnavailable = false;
+}
+const countLabel = nextCursor ? `前 ${rows.length} 条结果` : `${rows.length} 条结果`;
 ---
 
 <Base

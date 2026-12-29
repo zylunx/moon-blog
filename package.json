@@ -9,11 +9,15 @@
     "seed": "seed/seed.json"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/offline.mjs dev",
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && cf deploy --prebuilt",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "setup:local": "node scripts/local-setup.mjs",
+    "test:local": "node scripts/smoke.mjs",
+    "build:local": "node scripts/offline.mjs build",
+    "check:local": "node scripts/offline.mjs check"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -29,6 +33,7 @@
     "@cloudflare/workers-types": "^5.20260820.1",
     "cf": "^1.1.0",
     "lightningcss": "^1.33.0",
+    "typescript": "6.0.3",
     "wrangler": "^4.171.0"
   }
 }

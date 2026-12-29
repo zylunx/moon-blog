@@ -1,0 +1,8 @@
+---
+import { Comments, CommentForm } from "emdash/ui/comments";
+const { collection, contentId } = Astro.props;
+---
+<section id="comments" class="panel discussion"><h2>留言</h2>
+<CommentForm collection={collection} contentId={contentId} labels={{name:'昵称',email:'邮箱',comment:'评论',submit:'提交评论',submitting:'发送中…',published:'已发布',pending:'已提交，等待审核',error:'未能提交，请检查填写内容。',networkError:'网络错误，请重试。'}}/>
+<Comments collection={collection} contentId={contentId} threaded reactions locale="zh-CN" labels={{heading:n=>n+' 条评论',member:'成员',like:'赞'}}/>
+</section>

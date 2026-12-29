@@ -1,0 +1,50 @@
+---
+import { Image } from "emdash/ui";
+import type { Post } from "../../emdash-env";
+interface Props {
+	image?: Post["featured_image"];
+	title: string;
+	priority?: boolean;
+	hero?: boolean;
+}
+const { image, title, priority = false, hero = false } = Astro.props;
+const subjects = [
+	[/拍|相机|摄影/, "月下摄影"],
+	[/Astro|脚本|代码|开发/, "网页开发"],
+	[/桌|书|阅读/, "日常阅读"],
+	[/颜色|封面/, "设计配色"],
+	[/网络|断网/, "离线写作"],
+	[/天空|窗|傍晚/, "蓝色时刻"],
+] as const;
+const kind = subjects.findIndex(([pattern]) => pattern.test(title));
+const i = kind < 0 ? Array.from(title).reduce((s, c) => s + c.charCodeAt(0), 0) % 6 : kind;
+const colors = ["#6552e6", "#268ddb", "#ed9251", "#ac6cd8", "#264663", "#246ca9"];
+---
+{image ? <Image image={image} priority={priority} sizes={hero?'(min-width:1200px) 1030px, 95vw':'(min-width:1200px) 510px, 90vw'}/> :
+<div aria-hidden="true" class:list={['art',{hero}]} style={{'--tint':colors[i]}}>
+<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+<circle cx="426" cy="149" r="100" fill="white" opacity=".08"/>
+<g transform="rotate(-19 426 140)" fill="none" stroke="white" opacity=".39" stroke-width="2"><ellipse cx="426" cy="140" rx="222" ry="60"/><ellipse cx="426" cy="140" rx="300" ry="89"/><circle cx="285" cy="67" r="10" fill="white"/></g>
+<g transform="translate(422 143) rotate(-9)">
+{i===0?<g>
+<rect x="-89" y="-55" width="178" height="121" rx="24" fill="#222046"/>
+<path d="M-50-47l15-26h66l15 26" fill="#27254d"/>
+<rect x="-89" y="-48" width="178" height="104" rx="20" fill="#e4e2ff"/>
+<rect x="-89" y="-16" width="178" height="54" fill="#39385b"/>
+<circle r="55" fill="#141432" stroke="#69679d" stroke-width="6"/>
+<circle r="40" fill="#4e46ab"/><circle cx="52" cy="-30" r="7" fill="#ec846e"/>
+<path d="M4-27a28 28 0 1 0 23 35A26 26 0 0 1 4-27Z" fill="#ffdf90"/>
+<path fill="#fff" d="m89-92 7 21 21 7-21 7-7 21-7-21-21-7 21-7z"/></g>:
+i===1||i===4?<g>
+<rect x="-92" y="-66" width="184" height="132" rx="16" fill="#222854" stroke="#b8ddff" stroke-width="5"/>
+<g fill="#ffb97e"><circle cx="-70" cy="-45" r="6"/><circle cx="-52" cy="-45" r="6"/><circle cx="-34" cy="-45" r="6"/></g>
+<path d={i===1?'M-32-9l-22 22 22 22m64-44 22 22-22 22M8-18-8 42':'M-54-4Q0-50 54-4M-30 18Q0-8 30 18M-2 38h4'} stroke="#88eddf" stroke-width="11" fill="none" stroke-linecap="round"/></g>:
+i===2?<g><path fill="#643959" d="M-98-50Q-48-68 0-42Q48-68 98-50V70Q46 55 0 82Q-46 55-98 70Z"/><path fill="#fff3db" d="M-89-67Q-51-78 0-53Q51-78 89-67V52Q46 39 0 64Q-46 39-89 52Z"/><path fill="#f16f68" d="M42-66h20V2L52-9 42 2Z"/><path d="M0-52V62M-68-35l44 9m-44 16 44 9m-44 16 44 9" fill="none" stroke="#d7b891" stroke-width="6"/></g>:
+i===3?<g>{['#ff968b','#ffdb75','#4fddc2','#e5dfff'].map((color,j)=><g transform={'rotate('+(j*35-55)+' 0 55)'}><rect x="-24" y="-83" width="48" height="165" rx="10" fill={color} stroke="#fff" stroke-width="3"/><circle cy="55" r="7" fill="#453173"/></g>)}</g>:
+<g transform="translate(-426 -149)"><path fill="#fff" d="M461 63a81 81 0 1 0 45 96 71 71 0 0 1-45-96Z"/><path fill="#ffdf8e" d="m485 43 6 20 20 6-20 5-6 21-6-21-20-5 20-6z"/></g>}</g>
+<g fill="#fff" opacity=".8"><circle cx="64" cy="85" r="3"/><circle cx="194" cy="217" r="5"/><circle cx="325" cy="77" r="2"/><circle cx="550" cy="224" r="5"/></g></svg>
+<b>{hero?'MOON':subjects[kind]?.[1]??title.replace(/[，。！？：、 ·]/g,'').slice(0,4)}</b></div>}
+<style>
+.art{height:100%;width:100%;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(140deg,color-mix(in srgb,var(--tint),#fff 19%),var(--tint) 70%,color-mix(in srgb,var(--tint),#260066 30%));container-type:inline-size}
+.art svg{position:absolute;inset:0;z-index:-1}.art b{position:absolute;left:6%;top:34%;font-size:11.5cqw;font-weight:1000;color:#ffffff85;letter-spacing:-.05em;white-space:nowrap}.hero b{top:10%;font-size:15cqw;opacity:.48}
+</style>
